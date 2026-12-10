@@ -73,11 +73,11 @@ class MatchLoss(object):
 
         precision = torch.mean(
             torch.sum((logits > 2).type(is_pos.type()) * is_pos, dim=1) /
-            torch.sum((logits > 2).type(is_pos.type()) * (is_pos + is_neg), dim=1)
+            (torch.sum((logits > 2).type(is_pos.type()) * (is_pos + is_neg), dim=1) + 1e-15)
         )
         recall = torch.mean(
             torch.sum((logits > 2).type(is_pos.type()) * is_pos, dim=1) /
-            torch.sum(is_pos, dim=1)
+            (torch.sum(is_pos, dim=1) + 1e-15)
         )
 
         loss = 0
