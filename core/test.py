@@ -95,15 +95,6 @@ def denorm(x, T):
     return x
 
 
-def safe_mean_exclude_zero_nan(arr):
-    arr = np.asarray(arr)
-    arr = arr[np.isfinite(arr)]
-    arr = arr[arr != 0]
-    if arr.size > 0:
-        return float(np.mean(arr))   # 转成原生 float
-    else:
-        return 0  # 或 float('nan')，根据需求
-
 def test_process(mode, model, cur_global_step, data_loader, config):
     model.eval()
     match_loss = MatchLoss(config)
@@ -168,16 +159,9 @@ def test_process(mode, model, cur_global_step, data_loader, config):
     tag = "ours" if not config.use_ransac else "ours_ransac"
     ret_val = dump_res(measure_list, config.res_path, eval_res, tag)
 
-    geo_mean = safe_mean_exclude_zero_nan(network_info['geo_losses'])
-    cla_mean = safe_mean_exclude_zero_nan(network_info['cla_losses'])
-    l2_mean = safe_mean_exclude_zero_nan(network_info['l2_losses'])
-    pre_mean = safe_mean_exclude_zero_nan(network_info['precisions'])
-    recall_mean = safe_mean_exclude_zero_nan(network_info['recalls'])
-    fscore_mean = safe_mean_exclude_zero_nan(network_info['f_scores'])
-
-    return [float(ret_val), geo_mean, cla_mean, \
-            l2_mean, pre_mean, \
-            recall_mean, fscore_mean]
+    return [ret_val, np.mean(np.asarray(network_info['geo_losses'])), np.mean(np.asarray(network_info['cla_losses'])), \
+            np.mean(np.asarray(network_info['l2_losses'])), np.mean(np.asarray(network_info['precisions'])), \
+            np.mean(np.asarray(network_info['recalls'])), np.mean(np.asarray(network_info['f_scores']))]
 
 
 def test(data_loader, model, config):
